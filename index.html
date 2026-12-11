@@ -1422,11 +1422,6 @@
                         </select>
                     </div>
                 </div>
-                <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:#aaa; margin-bottom:8px; cursor:pointer;">
-                    <input type="checkbox" id="self-shadow-excl" checked
-                           onclick="event.stopPropagation(); selfShadowExclusion = this.checked;">
-                    Ignore self-shadow from duplicate/overlapping surfaces
-                </label>
                 <button class="btn btn-run" id="run-btn" onclick="event.stopPropagation(); runAnalysis();">Run Analysis</button>
             </div>
         </div>
@@ -3282,7 +3277,11 @@
         // subdivided together and analysed together. No grid cells.
         let cachedGeom = null;      // { positions, index, normals, areas, vertexCount, triCount }
         let cachedMaxEdge = null;
-        let selfShadowExclusion = true; // ignore a surface's own near-coplanar (duplicate) geometry in the shadow test
+        // Always on. Real IFC/BIM exports routinely contain doubled or near-coplanar
+        // faces, so without this a surface's own twin geometry registers as a false
+        // shadow and sunlit areas read as shaded. This was a user checkbox, but turning
+        // it off gave wrong results on typical models, so it is now fixed on (no UI).
+        const selfShadowExclusion = true;
 
         async function prepareAnalysisGeometry() {
             const maxEdge = parseFloat(document.getElementById('grid_resolution').value) || 0.5;
